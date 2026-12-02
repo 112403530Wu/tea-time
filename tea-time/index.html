@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Tea Time 搬家了</title>
+<style>body{font-family:system-ui,sans-serif;background:#fff7f2;color:#5a2335;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:16px}a{color:#c04d72}</style>
+</head><body><p id="msg">Tea Time 搬到新網址了，正在帶你過去…</p>
+<script src="../vendor/supabase-2.118.0.js"></script>
+<script src="../config.js"></script>
+<script>
+/* 舊網址的轉址頁：把這台裝置的身分（個人鑰匙）一起帶到新網址 */
+(async function(){
+  const NEW='https://teatime-tw.github.io/tea-time/';
+  const next=location.hash.replace(/^#\/?/,'');
+  let keys=[];
+  try{
+    if(localStorage.getItem('teatime-auth')){
+      const c=window.TEATIME_CONFIG;
+      const sb=supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:false,storageKey:'teatime-auth'}});
+      const {data:{session}}=await sb.auth.getSession();
+      if(session){
+        const {data:packs}=await sb.rpc('my_packs');
+        for(const p of packs||[]){const {data:k}=await sb.rpc('my_key',{p_pack:p.id});if(k)keys.push(k);}
+      }
+    }
+  }catch(e){}
+  const url=keys.length?NEW+'#/m/'+keys.join('.')+(next?'/'+next:''):NEW+(next?'#/'+next:'');
+  document.getElementById('msg').innerHTML='Tea Time 搬到新網址了。<a href="'+url.replace(/"/g,'&quot;')+'">沒有自動跳轉請點這裡</a>';
+  location.replace(url);
+})();
+</script></body></html>
